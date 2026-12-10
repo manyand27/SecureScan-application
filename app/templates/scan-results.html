@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureScan | Scan Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SecureScan</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="/" class="nav-link">
+                <span>▦</span> Overview
+            </a>
+            <a href="/scan-results" class="nav-link active">
+                <span>⌕</span> Scan Results
+            </a>
+            <a href="/#activity" class="nav-link">
+                <span>◷</span> Scan History
+            </a>
+        </nav>
+
+        <div class="nav-label tools-label">SYSTEM</div>
+
+        <nav>
+            <a href="/health" target="_blank" class="nav-link">
+                <span>●</span> API Health
+            </a>
+            <a href="/api/items" target="_blank" class="nav-link">
+                <span>⌘</span> API Explorer
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="security-status">
+                <span class="status-dot"></span>
+                Application Online
+                <small>Local environment</small>
+            </div>
+            <div class="profile">
+                <div class="avatar">SS</div>
+                <div>
+                    <strong>Security Team</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Scan Results</span>
+                <h1>Vulnerability Scan Results</h1>
+                <p>Review and monitor security findings from application scans.</p>
+            </div>
+            <span class="environment">● LOCAL ENVIRONMENT</span>
+        </header>
+
+        <section class="welcome-banner results-banner">
+            <div>
+                <span class="banner-tag">SECURITY ANALYSIS</span>
+                <h2>Scan Findings</h2>
+                <p>Review vulnerabilities by severity and track application security status.</p>
+            </div>
+            <div class="shield-art">⬡</div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Finding Summary</h2>
+                <p>Illustrative data for frontend demonstration</p>
+            </div>
+            <span class="updated-label">DEMO DATA</span>
+        </section>
+
+        <section class="metrics-grid">
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Critical</span>
+                    <span class="metric-icon red">!</span>
+                </div>
+                <h2>02</h2>
+                <small class="red-text">Critical severity</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>High</span>
+                    <span class="metric-icon orange">↑</span>
+                </div>
+                <h2>05</h2>
+                <small class="orange-text">High severity</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Medium</span>
+                    <span class="metric-icon blue">●</span>
+                </div>
+                <h2>07</h2>
+                <small class="neutral-text">Medium severity</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Low</span>
+                    <span class="metric-icon green">✓</span>
+                </div>
+                <h2>09</h2>
+                <small class="green-text">Low severity</small>
+            </div>
+
+        </section>
+
+        <section class="panel activity-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Detected Vulnerabilities</h3>
+                    <p>Sample vulnerability records — not actual ZAP findings</p>
+                </div>
+                <span class="live-tag">SAMPLE REPORT</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>VULNERABILITY</th>
+                            <th>SEVERITY</th>
+                            <th>COMPONENT</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SQL Injection</td>
+                            <td><span class="severity-label critical-label">Critical</span></td>
+                            <td>Sample API</td>
+                            <td><span class="status-badge pending">Under Review</span></td>
+                        </tr>
+                        <tr>
+                            <td>Cross-Site Scripting</td>
+                            <td><span class="severity-label high-label">High</span></td>
+                            <td>Sample Web App</td>
+                            <td><span class="status-badge pending">Under Review</span></td>
+                        </tr>
+                        <tr>
+                            <td>Missing Security Headers</td>
+                            <td><span class="severity-label medium-label">Medium</span></td>
+                            <td>HTTP Response</td>
+                            <td><span class="status-badge completed">Reviewed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Information Disclosure</td>
+                            <td><span class="severity-label low-label">Low</span></td>
+                            <td>Sample Endpoint</td>
+                            <td><span class="status-badge completed">Reviewed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <a href="/" class="back-link">← Back to Dashboard</a>
+
+        <footer class="footer">
+            <span>© 2026 SecureScan. Automated Vulnerability Detection Platform.</span>
+            <span>Built for DevSecOps</span>
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Details | SecureScan</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .details-container {
+            padding: 30px;
+        }
+        .details-card {
+            background: #202820;
+            border: 1px solid #344334;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 850px;
+        }
+        h2 { color: #a3e635; }
+        .detail-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #394439;
+            color: #eee;
+            overflow-wrap: anywhere;
+        }
+        .detail-row strong {
+            color: #a3e635;
+            display: inline-block;
+            min-width: 140px;
+        }
+        .status { color: #facc15; }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #a3e635;
+        }
+    </style>
+</head>
+<body>
+    <div class="details-container">
+        <div class="details-card">
+            <h2>Scan Details</h2>
+
+            <div class="detail-row">
+                <strong>Scan ID:</strong> #{{ scan.id }}
+            </div>
+
+            <div class="detail-row">
+                <strong>Target URL:</strong> {{ scan.website_url }}
+            </div>
+
+            <div class="detail-row">
+                <strong>Date:</strong> {{ scan.created_at }}
+            </div>
+
+            <div class="detail-row">
+                <strong>Status:</strong>
+                <span class="status">{{ scan.status }}</span>
+            </div>
+
+            <div class="detail-row">
+                <strong>Scan Report:</strong>
+                Awaiting OWASP ZAP integration
+            </div>
+
+            <a class="back-link"
+               href="{{ url_for('scan_history') }}">
+                ← Back to Scan History
+            </a>
+        </div>
+    </div>
+</body>
+</html>

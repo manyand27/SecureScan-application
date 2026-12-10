@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Components | SecureScan</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+
+    <div class="topbar">
+        <div>
+            <div class="breadcrumb">SECURESCAN / COMPONENTS</div>
+            <h1>System Components</h1>
+            <p>Monitor the components used in your security platform.</p>
+        </div>
+        <span class="environment">SYSTEM ACTIVE</span>
+    </div>
+
+    <div class="welcome-banner">
+        <div>
+            <span class="banner-tag">INFRASTRUCTURE OVERVIEW</span>
+            <h2>Application Components</h2>
+            <p>Manage and monitor your SecureScan components.</p>
+        </div>
+        <div class="shield-art">⌘</div>
+    </div>
+
+    <div class="section-heading">
+        <div>
+            <h2>Registered Components</h2>
+            <p>Components currently configured in SecureScan.</p>
+        </div>
+    </div>
+
+    <div class="metrics-grid">
+
+        {% for item in items %}
+        <div class="metric-card">
+            <div class="metric-top">
+                COMPONENT 0{{ item.id }}
+            </div>
+
+            <h2>{{ item.name }}</h2>
+
+            <p class="green-text">● Active</p>
+
+            <small class="neutral-text">
+                SecureScan infrastructure component
+            </small>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

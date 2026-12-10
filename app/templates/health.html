@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Health | SecureScan</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <div class="breadcrumb">SECURESCAN / SYSTEM</div>
+            <h1>System Health</h1>
+            <p>Monitor application availability and status.</p>
+        </div>
+        <span class="environment">SYSTEM ONLINE</span>
+    </div>
+
+    <div class="welcome-banner">
+        <div>
+            <span class="banner-tag">SYSTEM MONITORING</span>
+            <h2>Application is Healthy</h2>
+            <p>SecureScan application is running successfully.</p>
+        </div>
+        <div class="shield-art">✓</div>
+    </div>
+
+    <div class="section-heading">
+        <div>
+            <h2>System Status</h2>
+            <p>Current application health information</p>
+        </div>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-top">Application Status</div>
+            <h2 class="green-text">Online</h2>
+            <small class="green-text">Operational</small>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">API Status</div>
+            <h2 class="green-text">Active</h2>
+            <small class="green-text">Responding</small>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">Platform</div>
+            <h2>Flask</h2>
+            <small class="neutral-text">Python Backend</small>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">Security Platform</div>
+            <h2>SecureScan</h2>
+            <small class="green-text">Running</small>
+        </div>
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</div>
+
+</body>
+</html>

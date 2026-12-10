@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SecureScan</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #0B0F0E;
+            color: #e5eee8;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            background: #111916;
+            border: 1px solid #26372c;
+            border-radius: 16px;
+        }
+        h1 { margin-bottom: 8px; }
+        .green { color: #A3E635; }
+        p { color: #9eaaa2; }
+        label { display: block; margin: 18px 0 7px; }
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #34443a;
+            border-radius: 7px;
+            background: #18251D;
+            color: white;
+        }
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: 0;
+            border-radius: 7px;
+            background: #A3E635;
+            color: #10160d;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .message { color: #fbbf24; margin-top: 12px; }
+        a { color: #A3E635; text-decoration: none; }
+        .footer { text-align: center; margin-top: 22px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1><span class="green">SECURE</span>SCAN</h1>
+        <h2>Welcome Back</h2>
+        <p>Login to access your security dashboard.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Email Address</label>
+            <input type="email" name="email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </div>
+    </div>
+</body>
+</html>

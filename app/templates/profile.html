@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SecureScan</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #0B0F0E;
+            color: #e5eee8;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            width: 90%;
+            max-width: 450px;
+            padding: 35px;
+            background: #111916;
+            border: 1px solid #26372c;
+            border-radius: 16px;
+        }
+        h1 { color: #A3E635; }
+        .detail {
+            background: #18251D;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .label { color: #9eaaa2; font-size: 13px; }
+        .value { margin-top: 8px; }
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            margin-right: 10px;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back { background: #A3E635; color: #10160d; }
+        .logout { background: #EF4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>SECURESCAN</h1>
+        <h2>My Profile</h2>
+        <p>Welcome to your account!</p>
+
+        <div class="detail">
+            <div class="label">Full Name</div>
+            <div class="value">{{ name }}</div>
+        </div>
+
+        <div class="detail">
+            <div class="label">Email Address</div>
+            <div class="value">{{ email }}</div>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            Logout
+        </a>
+    </div>
+</body>
+</html>

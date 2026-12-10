@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History | SecureScan</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .history-container {
+            padding: 30px;
+        }
+        .history-card {
+            background: #202820;
+            border: 1px solid #344334;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+        }
+        .history-card h2 {
+            color: #a3e635;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #eee;
+        }
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #394439;
+        }
+        th { color: #a3e635; }
+        .status {
+            color: #facc15;
+        }
+        .empty {
+            color: #bbb;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="history-container">
+        <div class="history-card">
+            <h2>Scan History</h2>
+
+            {% if scans %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scan ID</th>
+                        <th>Target URL</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in scans %}
+                    <tr>
+                        <td>
+    <a href="{{ url_for('scan_details', scan_id=scan.id) }}">
+        #{{ scan.id }}
+    </a>
+</td>
+                        <td>{{ scan.website_url }}</td>
+                        <td>{{ scan.created_at }}</td>
+                        <td class="status">{{ scan.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="empty">No scan history available yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

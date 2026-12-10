@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureScan | Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SecureScan</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{{ url_for('home') }}" class="nav-link active">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="{{ url_for('new_scan') }}" class="nav-link">
+                <span>⌕</span> New Scan
+            </a>
+
+            <a href="{{ url_for('scan_history') }}" class="nav-link">
+                <span>◷</span> Scan History
+            </a>
+
+            <a href="{{ url_for('scan_results') }}" class="nav-link">
+                <span>⌕</span> Scan Results
+            </a>
+        </nav>
+
+        <div class="nav-label tools-label">SYSTEM</div>
+
+        <nav>
+            <a href="{{ url_for('health') }}" target="_blank" class="nav-link">
+                <span>●</span> API Health
+            </a>
+
+            <a href="{{ url_for('get_items') }}" target="_blank" class="nav-link">
+                <span>⌘</span> API Explorer
+            </a>
+        </nav>
+
+        <!-- Sidebar User Profile -->
+        <div class="sidebar-bottom">
+
+            <div class="security-status">
+                <span class="status-dot"></span>
+                Application Online
+                <small>Local environment</small>
+            </div>
+
+            <a href="{{ url_for('profile') }}" class="profile">
+                <div class="avatar">
+                    {{ session.get('user_name', 'U').split()[:2] | map('first') | join('') | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <small>{{ session.get('user_email', '') }}</small>
+                </div>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <header class="topbar">
+
+            <div>
+                <span class="breadcrumb">Workspace / Overview</span>
+                <h1>Security Overview</h1>
+                <p>Monitor your application's security posture and scan activity.</p>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="environment">● LOCAL ENVIRONMENT</span>
+
+                <a href="{{ url_for('profile') }}"
+                   class="top-user"
+                   title="View your profile">
+
+                    <span class="top-user-name">
+                        {{ session.get('user_name', 'User') }}
+                    </span>
+
+                    <div class="top-avatar">
+                        {{ session.get('user_name', 'U').split()[:2] | map('first') | join('') | upper }}
+                    </div>
+
+                </a>
+
+            </div>
+        </header>
+
+        <!-- Welcome Banner -->
+        <section class="welcome-banner">
+
+            <div>
+                <span class="banner-tag">DEVSECOPS SECURITY PLATFORM</span>
+
+                <h2>Welcome to SecureScan, {{ session.get('user_name', 'User') }}!</h2>
+
+                <p>
+                    Automate vulnerability detection, monitor security risks,
+                    and protect your applications throughout the CI/CD pipeline.
+                </p>
+
+                <a href="{{ url_for('scan_results') }}" class="banner-button">
+                    Explore Scan Results →
+                </a>
+            </div>
+
+            <div class="shield-art">⬡</div>
+
+        </section>
+
+        <!-- Metrics -->
+        <section class="section-heading">
+
+            <div>
+                <h2>Security Summary</h2>
+                <p>Your actual scan submission statistics</p>
+            </div>
+
+            <span class="updated-label">LIVE DATABASE DATA</span>
+
+        </section>
+
+        <section class="metrics-grid">
+
+            <!-- Total Scans -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Total Scans</span>
+                    <span class="metric-icon blue">⌕</span>
+                </div>
+
+                <h2>{{ total_scans }}</h2>
+                <small class="neutral-text">Total submitted scan requests</small>
+            </div>
+
+            <!-- Pending Scans -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Pending Scans</span>
+                    <span class="metric-icon orange">◷</span>
+                </div>
+
+                <h2>{{ pending_scans }}</h2>
+                <small class="orange-text">Waiting for ZAP integration</small>
+            </div>
+
+            <!-- Vulnerability Information -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Critical Issues</span>
+                    <span class="metric-icon red">!</span>
+                </div>
+
+                <h2>--</h2>
+                <small class="neutral-text">Awaiting actual ZAP findings</small>
+            </div>
+
+            <!-- Resolved Issues -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Resolved Issues</span>
+                    <span class="metric-icon green">✓</span>
+                </div>
+
+                <h2>--</h2>
+                <small class="neutral-text">Awaiting scan report integration</small>
+            </div>
+
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <section class="dashboard-grid">
+
+            <!-- Vulnerability Overview -->
+            <div class="panel vulnerability-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Vulnerability Overview</h3>
+                        <p>Actual findings will appear after ZAP integration</p>
+                    </div>
+
+                    <span class="panel-menu">•••</span>
+                </div>
+
+                <div class="severity-list">
+
+                    <div class="severity-row">
+                        <span class="severity-name">
+                            <i class="severity-dot critical"></i> Critical
+                        </span>
+                        <div class="progress-track">
+                            <div class="progress-fill critical-fill" style="width: 0%"></div>
+                        </div>
+                        <strong>--</strong>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-name">
+                            <i class="severity-dot high"></i> High
+                        </span>
+                        <div class="progress-track">
+                            <div class="progress-fill high-fill" style="width: 0%"></div>
+                        </div>
+                        <strong>--</strong>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-name">
+                            <i class="severity-dot medium"></i> Medium
+                        </span>
+                        <div class="progress-track">
+                            <div class="progress-fill medium-fill" style="width: 0%"></div>
+                        </div>
+                        <strong>--</strong>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-name">
+                            <i class="severity-dot low"></i> Low
+                        </span>
+                        <div class="progress-track">
+                            <div class="progress-fill low-fill" style="width: 0%"></div>
+                        </div>
+                        <strong>--</strong>
+                    </div>
+
+                </div>
+
+                <p style="font-size: 12px; color: #999; margin-top: 15px;">
+                    Vulnerability statistics will be populated from actual scan reports.
+                </p>
+
+            </div>
+
+            <!-- Pipeline Status -->
+            <div class="panel pipeline-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>DevSecOps Pipeline</h3>
+                        <p>Security workflow components</p>
+                    </div>
+
+                    <span class="live-tag">OVERVIEW</span>
+                </div>
+
+                <div class="pipeline-item">
+                    <div class="pipeline-icon">G</div>
+                    <div>
+                        <strong>GitHub</strong>
+                        <small>Source code management</small>
+                    </div>
+                    <span class="pipeline-state">Source</span>
+                </div>
+
+                <div class="pipeline-item">
+                    <div class="pipeline-icon">J</div>
+                    <div>
+                        <strong>Jenkins</strong>
+                        <small>CI/CD automation</small>
+                    </div>
+                    <span class="pipeline-state">CI/CD</span>
+                </div>
+
+                <div class="pipeline-item">
+                    <div class="pipeline-icon">Z</div>
+                    <div>
+                        <strong>OWASP ZAP</strong>
+                        <small>Vulnerability scanning</small>
+                    </div>
+                    <span class="pipeline-state">Security</span>
+                </div>
+
+                <div class="pipeline-item">
+                    <div class="pipeline-icon">K</div>
+                    <div>
+                        <strong>Kubernetes</strong>
+                        <small>Application deployment</small>
+                    </div>
+                    <span class="pipeline-state">Deploy</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="panel activity-panel" id="activity">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Recent Scan Activity</h3>
+                    <p>Your latest submitted scan requests</p>
+                </div>
+
+                <a href="{{ url_for('scan_history') }}" class="view-link">
+                    View all →
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>SCAN ID</th>
+                            <th>TARGET URL</th>
+                            <th>SCAN TYPE</th>
+                            <th>STATUS</th>
+                            <th>DATE</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for scan in recent_scans %}
+
+                        <tr>
+                            <td>#{{ scan.id }}</td>
+
+                            <td>{{ scan.website_url }}</td>
+
+                            <td>Baseline Scan</td>
+
+                            <td>
+                                <span class="status-badge pending">
+                                    {{ scan.status }}
+                                </span>
+                            </td>
+
+                            <td>{{ scan.created_at }}</td>
+
+                            <td>
+                                <a href="{{ url_for('scan_details', scan_id=scan.id) }}"
+                                   class="view-link">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">
+                                No scan requests submitted yet.
+                                <a href="{{ url_for('new_scan') }}">Start a new scan</a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>© 2026 SecureScan. Automated Vulnerability Detection Platform.</span>
+            <span>Built for DevSecOps</span>
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

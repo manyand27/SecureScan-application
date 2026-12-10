@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Security Scan | SecureScan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .scan-container {
+            max-width: 850px;
+            margin: 35px auto;
+        }
+
+        .scan-card {
+            background: #111916;
+            border: 1px solid #26372c;
+            border-radius: 15px;
+            padding: 35px;
+        }
+
+        .scan-card h2 {
+            color: #A3E635;
+            margin-bottom: 10px;
+        }
+
+        .scan-card p {
+            color: #9eaaa2;
+            line-height: 1.7;
+        }
+
+        .scan-card label {
+            display: block;
+            color: #e5eee8;
+            margin: 25px 0 10px;
+            font-weight: 600;
+        }
+
+        .scan-card input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            background: #18251D;
+            border: 1px solid #34443a;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .scan-card input[type="url"]:focus {
+            border-color: #A3E635;
+        }
+
+        .authorization {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 22px;
+            color: #b8c4bb;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .authorization input {
+            margin-top: 4px;
+        }
+
+        .scan-submit {
+            margin-top: 25px;
+            padding: 14px 24px;
+            background: #A3E635;
+            color: #10160D;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .scan-submit:hover {
+            background: #8dcc2c;
+        }
+
+        .message {
+            padding: 13px;
+            margin: 18px 0;
+            background: #18251D;
+            border-radius: 7px;
+            color: #A3E635;
+        }
+
+        .notice {
+            margin-top: 25px;
+            padding: 16px;
+            background: #18251D;
+            border-left: 3px solid #A3E635;
+            border-radius: 5px;
+            color: #b8c4bb;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .scan-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SecureScan</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="/" class="nav-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/new-scan" class="nav-link active">
+                <span>⌕</span> New Scan
+            </a>
+
+            <a href="/scan-results" class="nav-link">
+                <span>◈</span> Scan Results
+            </a>
+
+            <a href="/profile" class="nav-link">
+                <span>●</span> My Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/profile" class="profile">
+                <div class="avatar">
+                    {{ session.get('user_name', 'U').split()[:2] | map('first') | join('') | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <small>{{ session.get('user_email', '') }}</small>
+                </div>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">
+                    Workspace / New Scan
+                </span>
+
+                <h1>Website Security Scan</h1>
+
+                <p>
+                    Submit your website for security testing.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="environment">
+                    ● LOCAL ENVIRONMENT
+                </span>
+            </div>
+        </header>
+
+        <!-- Scan Form -->
+        <div class="scan-container">
+
+            <section class="scan-card">
+
+                <div class="scan-icon">🛡️</div>
+
+                <h2>Start a New Scan</h2>
+
+                <p>
+                    Enter the URL of the website you want to
+                    check for common security vulnerabilities.
+                </p>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                <!-- Website URL Form -->
+                <form method="POST" action="{{ url_for('new_scan') }}">
+
+                    <label for="website_url">
+                        Website URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="website_url"
+                        name="website_url"
+                        placeholder="https://example.com"
+                        required
+                    >
+
+                    <div class="authorization">
+
+                        <input
+                            type="checkbox"
+                            id="authorized"
+                            name="authorized"
+                            value="yes"
+                            required
+                        >
+
+                        <label for="authorized" style="margin: 0;">
+                            I confirm that I own this website or have
+                            explicit permission to perform security testing.
+                        </label>
+
+                    </div>
+
+                    <button type="submit" class="scan-submit">
+                        Submit for Security Scan →
+                    </button>
+
+                </form>
+
+                <div class="notice">
+                    <strong>Important:</strong>
+
+                    Your website URL will be saved as a scan request.
+                    Actual vulnerability scanning will be enabled
+                    after OWASP ZAP integration.
+                    Only submit websites you own or are authorized to test.
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
