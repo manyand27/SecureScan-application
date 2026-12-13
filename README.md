@@ -137,6 +137,17 @@ Open the following URL in your browser:
 http://127.0.0.1:5000/
 ```
 
+## 6b. Run with Docker (Member 2)
+
+From `SecureScan-application`:
+
+```powershell
+docker compose up --build
+```
+
+Then open http://127.0.0.1:5000/register  
+Full Docker and Kubernetes steps: `docs/deployment.md`
+
 ## 7. Application URLs
 
 | URL | Description |

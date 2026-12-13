@@ -18,8 +18,12 @@ app.secret_key = os.environ.get(
     "SECRET_KEY", "change-this-to-a-long-random-secret"
 )
 
-# Database location
-DATABASE = os.path.join(os.path.dirname(__file__), "securescan.db")
+# Database location (override in Docker/Kubernetes with DATABASE_PATH)
+_default_db = os.path.join(os.path.dirname(__file__), "securescan.db")
+DATABASE = os.environ.get("DATABASE_PATH", _default_db)
+_db_dir = os.path.dirname(DATABASE)
+if _db_dir:
+    os.makedirs(_db_dir, exist_ok=True)
 app.config["DATABASE"] = DATABASE
 
 
