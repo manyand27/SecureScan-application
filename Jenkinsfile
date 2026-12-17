@@ -34,12 +34,14 @@ stage('Install Dependencies') {
             }
         }
 
-        stage('Docker Build') {
-            steps {
-                echo 'Building SecureScan Docker image'
-                bat 'docker build -t securescan:latest .'
-            }
-        }
+        
+stage('Docker Build') {
+    steps {
+        echo 'Building SecureScan Docker image'
+        bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t securescan:latest .'
+    }
+}
+
     }
 
     post {
