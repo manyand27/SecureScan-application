@@ -46,10 +46,9 @@ pipeline {
             steps {
                 echo 'Starting SecureScan container'
 
-                bat '''
-                    docker rm -f securescan-ci 2>nul
-                    docker run -d --name securescan-ci -p 5001:5000 securescan:latest
-                '''
+                bat(returnStatus: true, script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci')
+
+                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest'
 
                 echo 'Checking application health'
 
@@ -70,7 +69,10 @@ pipeline {
 
             echo 'Cleaning up test container'
 
-            bat 'docker rm -f securescan-ci 2>nul'
+            bat(
+                returnStatus: true,
+                script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci'
+            )
         }
 
         success {
