@@ -11,18 +11,18 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
-                echo 'Installing Python dependencies'
-                bat '''
-                    if not exist .venv\\Scripts\\python.exe (
-                        py -3.12 -m venv .venv
-                    )
-                    .venv\\Scripts\\python.exe -m pip install --upgrade pip
-                    .venv\\Scripts\\python.exe -m pip install -r requirements.txt
-                '''
-            }
-        }
+     
+stage('Install Dependencies') {
+    steps {
+        echo 'Installing Python dependencies'
+        bat '''
+            "C:\\Users\\Pooja\\AppData\\Local\\Programs\\Python\\Python311\\python.exe" -m venv .venv
+            .venv\\Scripts\\python.exe -m pip install --upgrade pip
+            .venv\\Scripts\\python.exe -m pip install -r requirements.txt
+        '''
+    }
+}
+
 
         stage('Run Tests') {
             steps {
