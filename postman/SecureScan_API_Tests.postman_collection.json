@@ -1,0 +1,56 @@
+﻿{
+  "info": {
+    "name": "SecureScan API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Health Page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health-page"
+      }
+    },
+    {
+      "name": "API Items",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "Register (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/register"
+      }
+    },
+    {
+      "name": "Login (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "New Scan (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/new-scan"
+      }
+    }
+  ]
+}
