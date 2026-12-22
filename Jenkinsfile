@@ -46,7 +46,10 @@ pipeline {
             steps {
                 echo 'Starting SecureScan container'
 
-                bat(returnStatus: true, script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci')
+                bat(
+                    returnStatus: true,
+                    script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci'
+                )
 
                 bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest'
 
@@ -57,17 +60,60 @@ pipeline {
                 '''
             }
         }
+
+        stage('OWASP ZAP Baseline Scan') {
+            steps {
+                script {
+                    echo 'Creating ZAP report directory'
+
+                    bat '''
+                        if not exist reports\\zap mkdir reports\\zap
+                    '''
+
+                    echo 'Pulling OWASP ZAP Docker image'
+
+                    def zapExitCode = bat(
+                        returnStatus: true,
+                        script: '''
+                            "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" pull zaproxy/zap-stable && "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run --rm -v "%WORKSPACE%\\reports\\zap:/zap/wrk/:rw" zaproxy/zap-stable zap-baseline.py -t http://host.docker.internal:5001 -r zap-report.html -J zap-report.json
+                        '''
+                    )
+
+                    if (zapExitCode == 0) {
+                        echo 'ZAP scan completed without warnings or failures.'
+                    } else if (zapExitCode == 2) {
+                        echo 'ZAP scan completed with warnings. Reports will be reviewed by the security gate.'
+                    } else {
+                        error("OWASP ZAP scan failed with exit code: ${zapExitCode}")
+                    }
+                }
+            }
+        }
+
+        stage('OWASP ZAP Security Gate') {
+            steps {
+                echo 'Checking ZAP findings against the security policy'
+
+                bat '''
+                    .venv\\Scripts\\python.exe scripts\\security\\check_zap_gate.py --fail-on high
+                '''
+            }
+        }
     }
 
     post {
         always {
-            echo 'Publishing test reports'
+            echo 'Publishing test and security reports'
 
-            junit allowEmptyResults: true, testResults: 'reports/*.xml'
+            junit allowEmptyResults: true,
+                testResults: 'reports/*.xml'
 
-            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+            archiveArtifacts(
+                artifacts: 'reports/**',
+                allowEmptyArchive: true
+            )
 
-            echo 'Cleaning up test container'
+            echo 'Cleaning up SecureScan test container'
 
             bat(
                 returnStatus: true,
@@ -76,11 +122,11 @@ pipeline {
         }
 
         success {
-            echo 'SecureScan CI Pipeline completed successfully!'
+            echo 'SecureScan CI/CD Pipeline completed successfully!'
         }
 
         failure {
-            echo 'SecureScan CI Pipeline failed. Check Console Output.'
+            echo 'SecureScan CI/CD Pipeline failed. Check Console Output and archived reports.'
         }
     }
 }
