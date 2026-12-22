@@ -70,7 +70,7 @@ pipeline {
                         if not exist reports\\zap mkdir reports\\zap
                     '''
 
-                    echo 'Pulling OWASP ZAP Docker image'
+                    echo 'Running OWASP ZAP baseline scan'
 
                     def zapExitCode = bat(
                         returnStatus: true,
@@ -105,6 +105,30 @@ pipeline {
                 echo 'Checking Kubernetes connection from Jenkins'
 
                 bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" get nodes'
+            }
+        }
+
+        stage('Kubernetes Deploy') {
+            steps {
+                echo 'Applying SecureScan Kubernetes configurations'
+
+                bat '''
+                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\secret.yaml
+                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\deployment.yaml
+                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\service.yaml
+                '''
+
+                echo 'Restarting SecureScan deployment with the latest image'
+
+                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan'
+
+                echo 'Waiting for Kubernetes rollout to complete'
+
+                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s'
+
+                echo 'Checking deployed pods'
+
+                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" get pods -l app=securescan'
             }
         }
     }
