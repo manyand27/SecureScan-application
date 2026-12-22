@@ -99,6 +99,14 @@ pipeline {
                 '''
             }
         }
+
+        stage('Kubernetes Access Test') {
+            steps {
+                echo 'Checking Kubernetes connection from Jenkins'
+
+                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" get nodes'
+            }
+        }
     }
 
     post {
