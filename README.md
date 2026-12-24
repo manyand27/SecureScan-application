@@ -210,3 +210,4 @@ The following seven automated tests have successfully passed:
 SecureScan demonstrates the application of DevSecOps principles by combining web application development, automated testing, vulnerability scanning, and deployment automation.
 
 The project aims to improve application security by integrating security checks into the software development and deployment lifecycle.
+Webhook test - Jenkins automatic build verification.
