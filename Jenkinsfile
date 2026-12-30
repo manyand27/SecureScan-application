@@ -4,6 +4,21 @@ pipeline {
 
     stages {
 
+        // 1. Check Jenkins environment
+        stage('Environment Check') {
+            steps {
+                echo 'Checking Jenkins environment'
+
+                bat '''
+                    whoami
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" version
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
+                    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" --version
+                '''
+            }
+        }
+
+        // 2. Checkout source code
         stage('Checkout') {
             steps {
                 echo 'Checking out SecureScan source code'
@@ -11,18 +26,20 @@ pipeline {
             }
         }
 
+        // 3. Install dependencies
         stage('Install Dependencies') {
             steps {
                 echo 'Installing Python dependencies'
 
                 bat '''
-                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\Python\\Python311\\python.exe" -m venv .venv
+                    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" -m venv .venv
                     .venv\\Scripts\\python.exe -m pip install --upgrade pip
                     .venv\\Scripts\\python.exe -m pip install -r requirements.txt
                 '''
             }
         }
 
+        // 4. Run application tests
         stage('Run Tests') {
             steps {
                 echo 'Running SecureScan application tests'
@@ -34,24 +51,26 @@ pipeline {
             }
         }
 
+        // 5. Build Docker image
         stage('Docker Build') {
             steps {
                 echo 'Building SecureScan Docker image'
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t securescan:latest .'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" build -t securescan:latest .'
             }
         }
 
+        // 6. Run Docker smoke test
         stage('Docker Smoke Test') {
             steps {
                 echo 'Starting SecureScan container'
 
                 bat(
                     returnStatus: true,
-                    script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci'
+                    script: '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" rm -f securescan-ci'
                 )
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest'
 
                 echo 'Checking application health'
 
@@ -61,6 +80,7 @@ pipeline {
             }
         }
 
+        // 7. OWASP ZAP scan
         stage('OWASP ZAP Baseline Scan') {
             steps {
                 script {
@@ -75,14 +95,14 @@ pipeline {
                     def zapExitCode = bat(
                         returnStatus: true,
                         script: '''
-                            "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" pull zaproxy/zap-stable && "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" run --rm -v "%WORKSPACE%\\reports\\zap:/zap/wrk/:rw" zaproxy/zap-stable zap-baseline.py -t http://host.docker.internal:5001 -r zap-report.html -J zap-report.json
+                            "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" pull zaproxy/zap-stable && "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" run --rm -v "%WORKSPACE%\\reports\\zap:/zap/wrk/:rw" zaproxy/zap-stable zap-baseline.py -t http://host.docker.internal:5001 -r zap-report.html -J zap-report.json
                         '''
                     )
 
                     if (zapExitCode == 0) {
                         echo 'ZAP scan completed without warnings or failures.'
                     } else if (zapExitCode == 2) {
-                        echo 'ZAP scan completed with warnings. Reports will be reviewed by the security gate.'
+                        echo 'ZAP scan completed with warnings. Reports will be reviewed.'
                     } else {
                         error("OWASP ZAP scan failed with exit code: ${zapExitCode}")
                     }
@@ -90,9 +110,10 @@ pipeline {
             }
         }
 
+        // 8. Security gate
         stage('OWASP ZAP Security Gate') {
             steps {
-                echo 'Checking ZAP findings against the security policy'
+                echo 'Checking ZAP findings against security policy'
 
                 bat '''
                     .venv\\Scripts\\python.exe scripts\\security\\check_zap_gate.py --fail-on high
@@ -100,49 +121,42 @@ pipeline {
             }
         }
 
+        // 9. Kubernetes connection
         stage('Kubernetes Access Test') {
             steps {
                 echo 'Checking Kubernetes connection from Jenkins'
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" get nodes'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes'
             }
         }
 
+        // 10. Kubernetes deployment
         stage('Kubernetes Deploy') {
             steps {
                 echo 'Applying SecureScan Kubernetes configurations'
 
                 bat '''
-                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\secret.yaml
-                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\deployment.yaml
-                    "C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" apply -f k8s\\service.yaml
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\secret.yaml
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\deployment.yaml
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\service.yaml
                 '''
 
-                echo 'Restarting SecureScan deployment with the latest image'
+                echo 'Restarting SecureScan deployment'
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan'
 
-                echo 'Waiting for Kubernetes rollout to complete'
+                echo 'Waiting for Kubernetes rollout'
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s'
 
                 echo 'Checking deployed pods'
 
-                bat '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe" get pods -l app=securescan'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get pods -l app=securescan'
             }
         }
     }
 
-    stage('Environment Check') {
-    steps {
-        bat '''
-            whoami
-            "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" version
-            "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
-            "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" --version
-        '''
-    }
-}
+    // Post-build actions
     post {
         always {
             echo 'Publishing test and security reports'
@@ -159,7 +173,7 @@ pipeline {
 
             bat(
                 returnStatus: true,
-                script: '"C:\\Users\\Pooja\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" rm -f securescan-ci'
+                script: '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" rm -f securescan-ci'
             )
         }
 
