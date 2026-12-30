@@ -10,10 +10,29 @@ pipeline {
                 echo 'Checking Jenkins environment'
 
                 bat '''
+                    echo Checking Jenkins user
                     whoami
+
+                    echo Checking Docker
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" version
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking Kubernetes context
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" config current-context
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking Kubernetes cluster address
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" config view --minify -o jsonpath="{.clusters[0].cluster.server}"
+                    if errorlevel 1 exit /b 1
+
+                    echo.
+                    echo Checking Kubernetes nodes
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking Python
                     "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" --version
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
@@ -33,8 +52,13 @@ pipeline {
 
                 bat '''
                     "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" -m venv .venv
+                    if errorlevel 1 exit /b 1
+
                     .venv\\Scripts\\python.exe -m pip install --upgrade pip
+                    if errorlevel 1 exit /b 1
+
                     .venv\\Scripts\\python.exe -m pip install -r requirements.txt
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
@@ -46,7 +70,9 @@ pipeline {
 
                 bat '''
                     if not exist reports mkdir reports
+
                     .venv\\Scripts\\python.exe -m pytest tests/app_tests.py -v --junitxml=reports/pytest-results.xml
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
@@ -56,7 +82,10 @@ pipeline {
             steps {
                 echo 'Building SecureScan Docker image'
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" build -t securescan:latest .'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" build -t securescan:latest .
+                    if errorlevel 1 exit /b 1
+                '''
             }
         }
 
@@ -70,17 +99,21 @@ pipeline {
                     script: '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" rm -f securescan-ci'
                 )
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" run -d --name securescan-ci -p 5001:5000 securescan:latest
+                    if errorlevel 1 exit /b 1
+                '''
 
                 echo 'Checking application health'
 
                 bat '''
                     powershell -NoProfile -Command "$ok = $false; for ($i = 0; $i -lt 15; $i++) { try { $r = Invoke-WebRequest -Uri 'http://localhost:5001/health' -UseBasicParsing -TimeoutSec 3; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch { Start-Sleep -Seconds 2 } }; if (-not $ok) { throw 'Health check failed' }"
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
 
-        // 7. OWASP ZAP scan
+        // 7. OWASP ZAP baseline scan
         stage('OWASP ZAP Baseline Scan') {
             steps {
                 script {
@@ -110,23 +143,27 @@ pipeline {
             }
         }
 
-        // 8. Security gate
+        // 8. OWASP ZAP security gate
         stage('OWASP ZAP Security Gate') {
             steps {
                 echo 'Checking ZAP findings against security policy'
 
                 bat '''
                     .venv\\Scripts\\python.exe scripts\\security\\check_zap_gate.py --fail-on high
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
 
-        // 9. Kubernetes connection
+        // 9. Kubernetes connection test
         stage('Kubernetes Access Test') {
             steps {
                 echo 'Checking Kubernetes connection from Jenkins'
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
+                    if errorlevel 1 exit /b 1
+                '''
             }
         }
 
@@ -137,21 +174,35 @@ pipeline {
 
                 bat '''
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\secret.yaml
+                    if errorlevel 1 exit /b 1
+
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\deployment.yaml
+                    if errorlevel 1 exit /b 1
+
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\service.yaml
+                    if errorlevel 1 exit /b 1
                 '''
 
                 echo 'Restarting SecureScan deployment'
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan
+                    if errorlevel 1 exit /b 1
+                '''
 
                 echo 'Waiting for Kubernetes rollout'
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s
+                    if errorlevel 1 exit /b 1
+                '''
 
                 echo 'Checking deployed pods'
 
-                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get pods -l app=securescan'
+                bat '''
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get pods -l app=securescan
+                    if errorlevel 1 exit /b 1
+                '''
             }
         }
     }
