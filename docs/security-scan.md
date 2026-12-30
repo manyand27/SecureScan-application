@@ -26,7 +26,8 @@ Run `python scripts/security/check_zap_gate.py`. Default threshold is `high`; co
 - Routes included: `/health`, `/health-page`, `/api/items`, `/register`, `/login`, `/new-scan`.
 
 ## Slack Notification
-- Script: `scripts/notify/slack_notify.py`
-- Set Jenkins environment variable `SLACK_WEBHOOK_URL` from a secret text credential.
+- Script: `scripts/notify/slack_notify.py` (includes ZAP summary counts, up to 3 notable findings, and build + report links when `reports/zap/zap-report.json` exists).
+- Add a Jenkins **Secret text** credential with ID `slack-webhook-url` (or set `SLACK_WEBHOOK_URL` as a job environment variable).
+- Preview locally with `python scripts/notify/slack_notify.py --status SUCCESS --dry-run`.
 - Do not commit webhook URLs, tokens, or `.env` files.
 - If the variable is empty, the script skips and the build stays green.

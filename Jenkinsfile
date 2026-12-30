@@ -231,26 +231,58 @@ pipeline {
 
         success {
             echo 'SecureScan CI/CD Pipeline completed successfully!'
-            bat(
-                returnStatus: true,
-                script: '''
-                    if exist .venv\\Scripts\\python.exe (
-                        .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status SUCCESS
+            script {
+                try {
+                    withCredentials([string(credentialsId: 'slack-webhook-url', variable: 'SLACK_WEBHOOK_URL')]) {
+                        bat(
+                            returnStatus: true,
+                            script: '''
+                                if exist .venv\\Scripts\\python.exe (
+                                    .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status SUCCESS
+                                )
+                            '''
+                        )
+                    }
+                } catch (Exception e) {
+                    echo "Slack credential 'slack-webhook-url' not found; falling back to env var check."
+                    bat(
+                        returnStatus: true,
+                        script: '''
+                            if exist .venv\\Scripts\\python.exe (
+                                .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status SUCCESS
+                            )
+                        '''
                     )
-                '''
-            )
+                }
+            }
         }
 
         failure {
             echo 'SecureScan CI/CD Pipeline failed. Check Console Output and archived reports.'
-            bat(
-                returnStatus: true,
-                script: '''
-                    if exist .venv\\Scripts\\python.exe (
-                        .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status FAILURE
+            script {
+                try {
+                    withCredentials([string(credentialsId: 'slack-webhook-url', variable: 'SLACK_WEBHOOK_URL')]) {
+                        bat(
+                            returnStatus: true,
+                            script: '''
+                                if exist .venv\\Scripts\\python.exe (
+                                    .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status FAILURE
+                                )
+                            '''
+                        )
+                    }
+                } catch (Exception e) {
+                    echo "Slack credential 'slack-webhook-url' not found; falling back to env var check."
+                    bat(
+                        returnStatus: true,
+                        script: '''
+                            if exist .venv\\Scripts\\python.exe (
+                                .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status FAILURE
+                            )
+                        '''
                     )
-                '''
-            )
+                }
+            }
         }
     }
 }

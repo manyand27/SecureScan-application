@@ -46,9 +46,9 @@ That file was on `main` but not on `feature/docker-kubernetes`, so Python report
 
 ## Slack
 
-`scripts/notify/slack_notify.py` posts the build result when `SLACK_WEBHOOK_URL` is set.
+`scripts/notify/slack_notify.py` posts the build result, OWASP ZAP alert counts (High / Medium / Low / Informational), up to 3 notable findings, and the build + ZAP HTML report links when a webhook URL is configured.
 
-In the Jenkins job, add a secret text credential and a job environment variable named `SLACK_WEBHOOK_URL`. Do not commit the webhook URL. If the variable is empty, the script prints a skip message and exits 0.
+In Jenkins, go to **Manage Jenkins → Credentials → System → Global credentials → Add Credentials**, choose **Secret text**, paste your Slack Incoming Webhook URL, and set the **ID** to `slack-webhook-url` (do not commit the webhook URL). The `Jenkinsfile` automatically loads `slack-webhook-url` via `withCredentials` (and falls back to checking a `SLACK_WEBHOOK_URL` job env var). If neither is set, the script prints a skip message and exits `0` so the build stays green.
 
 ## Rerun
 
