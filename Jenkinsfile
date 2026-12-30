@@ -231,10 +231,26 @@ pipeline {
 
         success {
             echo 'SecureScan CI/CD Pipeline completed successfully!'
+            bat(
+                returnStatus: true,
+                script: '''
+                    if exist .venv\\Scripts\\python.exe (
+                        .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status SUCCESS
+                    )
+                '''
+            )
         }
 
         failure {
             echo 'SecureScan CI/CD Pipeline failed. Check Console Output and archived reports.'
+            bat(
+                returnStatus: true,
+                script: '''
+                    if exist .venv\\Scripts\\python.exe (
+                        .venv\\Scripts\\python.exe scripts\\notify\\slack_notify.py --status FAILURE
+                    )
+                '''
+            )
         }
     }
 }

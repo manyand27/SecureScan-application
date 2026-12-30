@@ -84,28 +84,23 @@
         <section class="section-heading">
             <div>
                 <h2>Finding Summary</h2>
-                <p>Illustrative data for frontend demonstration</p>
+                {% if report %}
+                <p>Counts from the latest OWASP ZAP JSON report.</p>
+                {% else %}
+                <p>No ZAP report found yet. Run the Jenkins pipeline, then refresh this page.</p>
+                {% endif %}
             </div>
-            <span class="updated-label">DEMO DATA</span>
+            <span class="updated-label">{% if report %}ZAP REPORT{% else %}WAITING{% endif %}</span>
         </section>
 
         <section class="metrics-grid">
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <span>Critical</span>
-                    <span class="metric-icon red">!</span>
-                </div>
-                <h2>02</h2>
-                <small class="red-text">Critical severity</small>
-            </div>
-
-            <div class="metric-card">
-                <div class="metric-top">
                     <span>High</span>
                     <span class="metric-icon orange">↑</span>
                 </div>
-                <h2>05</h2>
+                <h2>{{ report.counts.High if report else 0 }}</h2>
                 <small class="orange-text">High severity</small>
             </div>
 
@@ -114,7 +109,7 @@
                     <span>Medium</span>
                     <span class="metric-icon blue">●</span>
                 </div>
-                <h2>07</h2>
+                <h2>{{ report.counts.Medium if report else 0 }}</h2>
                 <small class="neutral-text">Medium severity</small>
             </div>
 
@@ -123,8 +118,17 @@
                     <span>Low</span>
                     <span class="metric-icon green">✓</span>
                 </div>
-                <h2>09</h2>
+                <h2>{{ report.counts.Low if report else 0 }}</h2>
                 <small class="green-text">Low severity</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Info</span>
+                    <span class="metric-icon green">i</span>
+                </div>
+                <h2>{{ report.counts.Informational if report else 0 }}</h2>
+                <small class="neutral-text">Informational</small>
             </div>
 
         </section>
@@ -133,9 +137,9 @@
             <div class="panel-heading">
                 <div>
                     <h3>Detected Vulnerabilities</h3>
-                    <p>Sample vulnerability records — not actual ZAP findings</p>
+                    <p>{% if report %}Showing {{ report.findings|length }} of {{ report.total }} ZAP alerts.{% else %}The pipeline writes reports/zap/zap-report.json.{% endif %}</p>
                 </div>
-                <span class="live-tag">SAMPLE REPORT</span>
+                <span class="live-tag">{% if report %}LIVE REPORT{% else %}NO REPORT{% endif %}</span>
             </div>
 
             <div class="table-wrapper">
@@ -144,35 +148,35 @@
                         <tr>
                             <th>VULNERABILITY</th>
                             <th>SEVERITY</th>
-                            <th>COMPONENT</th>
+                            <th>URL</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>SQL Injection</td>
-                            <td><span class="severity-label critical-label">Critical</span></td>
-                            <td>Sample API</td>
-                            <td><span class="status-badge pending">Under Review</span></td>
-                        </tr>
-                        <tr>
-                            <td>Cross-Site Scripting</td>
-                            <td><span class="severity-label high-label">High</span></td>
-                            <td>Sample Web App</td>
-                            <td><span class="status-badge pending">Under Review</span></td>
-                        </tr>
-                        <tr>
-                            <td>Missing Security Headers</td>
-                            <td><span class="severity-label medium-label">Medium</span></td>
-                            <td>HTTP Response</td>
-                            <td><span class="status-badge completed">Reviewed</span></td>
-                        </tr>
-                        <tr>
-                            <td>Information Disclosure</td>
-                            <td><span class="severity-label low-label">Low</span></td>
-                            <td>Sample Endpoint</td>
-                            <td><span class="status-badge completed">Reviewed</span></td>
-                        </tr>
+                        {% if report and report.findings %}
+                            {% for finding in report.findings %}
+                            <tr>
+                                <td>{{ finding.name }}</td>
+                                <td>
+                                    {% if finding.severity == "High" %}
+                                    <span class="severity-label high-label">High</span>
+                                    {% elif finding.severity == "Medium" %}
+                                    <span class="severity-label medium-label">Medium</span>
+                                    {% elif finding.severity == "Low" %}
+                                    <span class="severity-label low-label">Low</span>
+                                    {% else %}
+                                    <span class="severity-label low-label">Info</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ finding.url or "—" }}</td>
+                                <td><span class="status-badge pending">From ZAP</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4">No findings yet. After Jenkins finishes the ZAP stage, open this page again.</td>
+                            </tr>
+                        {% endif %}
                     </tbody>
                 </table>
             </div>

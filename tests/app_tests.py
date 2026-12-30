@@ -66,6 +66,13 @@ def test_items_api(client):
     assert len(response.json) == 3
 
 
+def test_scan_results_after_login(client):
+    login_user(client)
+    response = client.get("/scan-results")
+    assert response.status_code == 200
+    assert b"No ZAP report found yet" in response.data
+
+
 def test_scan_submission(client):
     login_user(client)
 
