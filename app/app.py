@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from contextlib import contextmanager
 import sqlite3
 import os
+import json
 import logging
 
 app = Flask(__name__)
@@ -210,11 +211,54 @@ def home():
     )
 
 
+def load_zap_report():
+    """Read the latest OWASP ZAP JSON report when the pipeline has saved one."""
+    configured = os.environ.get("ZAP_REPORT_PATH")
+    default_path = os.path.join(
+        os.path.dirname(__file__), "..", "reports", "zap", "zap-report.json"
+    )
+    report_path = configured or default_path
+    if not os.path.isfile(report_path):
+        return None
+
+    with open(report_path, encoding="utf-8") as report_file:
+        data = json.load(report_file)
+
+    counts = {"High": 0, "Medium": 0, "Low": 0, "Informational": 0}
+    findings = []
+    risk_names = {"3": "High", "2": "Medium", "1": "Low", "0": "Informational"}
+
+    for site in data.get("site", []):
+        if not isinstance(site, dict):
+            continue
+        for alert in site.get("alerts", []):
+            if not isinstance(alert, dict):
+                continue
+            severity = risk_names.get(str(alert.get("riskcode", "0")), "Informational")
+            counts[severity] += 1
+            instances = alert.get("instances") or []
+            url = ""
+            if instances and isinstance(instances[0], dict):
+                url = instances[0].get("uri", "")
+            findings.append({
+                "name": alert.get("alert", "Unnamed finding"),
+                "severity": severity,
+                "url": url,
+            })
+
+    return {"counts": counts, "findings": findings[:20], "total": len(findings)}
+
+
 # Scan Results Page
 @app.route("/scan-results")
 @login_required
 def scan_results():
-    return render_template("scan-results.html")
+    report = None
+    try:
+        report = load_zap_report()
+    except (OSError, json.JSONDecodeError):
+        report = None
+    return render_template("scan-results.html", report=report)
 
 
 # Health API

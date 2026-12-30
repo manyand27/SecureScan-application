@@ -36,8 +36,17 @@ The project integrates tools such as GitHub, Jenkins, Docker, Kubernetes, and OW
 ## 4. Project Structure
 
 ```text
-Devops/
+SecureScan-application/
 │
+├── Dockerfile
+├── docker-compose.yml
+├── Jenkinsfile
+├── k8s/
+├── docs/
+├── postman/
+├── scripts/
+│   ├── security/check_zap_gate.py
+│   └── notify/slack_notify.py
 ├── app/
 │   ├── app.py
 │   ├── securescan.db
@@ -196,14 +205,14 @@ The following seven automated tests have successfully passed:
 - Users must confirm authorization before submitting a scan target.
 - Actual vulnerability scanning should only be performed on systems owned by the project team or explicitly authorized for testing.
 
-## 10. Future Enhancements
+## 10. Pipeline
 
-- Integrate OWASP ZAP for automated vulnerability scanning.
-- Display vulnerability findings and severity levels.
-- Generate downloadable security reports.
-- Integrate Jenkins for automated CI/CD.
-- Deploy the application using Docker and Kubernetes.
-- Add security notifications and scan status updates.
+- Docker and Kubernetes: `docs/deployment.md`
+- Jenkins stages, paths, and the security-gate failure: `docs/jenkins-setup.md`
+- OWASP ZAP and the high-risk gate: `docs/security-scan.md`
+- Postman checks: `postman/SecureScan_API_Tests.postman_collection.json`
+- Scan Results reads `reports/zap/zap-report.json` when that file exists. Set `ZAP_REPORT_PATH` if the report lives somewhere else.
+- Slack posts only when `SLACK_WEBHOOK_URL` is set on the Jenkins job. The URL is not stored in git.
 
 ## 11. Conclusion
 

@@ -4,10 +4,12 @@ from app.app import app, init_db
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     app.config["DATABASE"] = str(tmp_path / "test.db")
     app.config["SECRET_KEY"] = "test-secret-key"
+    # Ignore any ZAP report left in the Jenkins workspace from an earlier build.
+    monkeypatch.setenv("ZAP_REPORT_PATH", str(tmp_path / "no-report.json"))
 
     init_db()
 
@@ -64,6 +66,13 @@ def test_items_api(client):
     response = client.get("/api/items")
     assert response.status_code == 200
     assert len(response.json) == 3
+
+
+def test_scan_results_after_login(client):
+    login_user(client)
+    response = client.get("/scan-results")
+    assert response.status_code == 200
+    assert b"No ZAP report found yet" in response.data
 
 
 def test_scan_submission(client):

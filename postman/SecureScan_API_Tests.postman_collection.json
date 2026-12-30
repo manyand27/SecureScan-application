@@ -1,4 +1,4 @@
-﻿{
+{
   "info": {
     "name": "SecureScan API Tests",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -12,41 +12,125 @@
   "item": [
     {
       "name": "Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('health returns 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('status is healthy', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('healthy');",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/health"
       }
     },
     {
-      "name": "Health Page",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/health-page"
-      }
-    },
-    {
       "name": "API Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('items returns 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('items list has 3 entries', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(3);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/items"
       }
     },
     {
-      "name": "Register (GET)",
+      "name": "Register page",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('register page returns 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/register"
       }
     },
     {
-      "name": "Login (GET)",
+      "name": "Login page",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login page returns 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/login"
       }
     },
     {
-      "name": "New Scan (GET)",
+      "name": "Health page requires login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('health page redirects when logged out', function () {",
+              "    pm.response.to.have.status(302);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health-page"
+      }
+    },
+    {
+      "name": "New scan requires login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('new scan redirects when logged out', function () {",
+              "    pm.response.to.have.status(302);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/new-scan"
