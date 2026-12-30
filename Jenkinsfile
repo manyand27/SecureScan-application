@@ -17,6 +17,9 @@ pipeline {
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" version
                     if errorlevel 1 exit /b 1
 
+                    echo Setting Kubernetes configuration
+                    set KUBECONFIG=C:\\Users\\Admin\\.kube\\config
+
                     echo Checking Kubernetes context
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" config current-context
                     if errorlevel 1 exit /b 1
@@ -155,12 +158,17 @@ pipeline {
             }
         }
 
-        // 9. Kubernetes connection test
+        // 9. Kubernetes access test
         stage('Kubernetes Access Test') {
             steps {
                 echo 'Checking Kubernetes connection from Jenkins'
 
                 bat '''
+                    set KUBECONFIG=C:\\Users\\Admin\\.kube\\config
+
+                    "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" config current-context
+                    if errorlevel 1 exit /b 1
+
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get nodes
                     if errorlevel 1 exit /b 1
                 '''
@@ -173,6 +181,8 @@ pipeline {
                 echo 'Applying SecureScan Kubernetes configurations'
 
                 bat '''
+                    set KUBECONFIG=C:\\Users\\Admin\\.kube\\config
+
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\secret.yaml
                     if errorlevel 1 exit /b 1
 
@@ -181,25 +191,16 @@ pipeline {
 
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" apply -f k8s\\service.yaml
                     if errorlevel 1 exit /b 1
-                '''
 
-                echo 'Restarting SecureScan deployment'
-
-                bat '''
+                    echo Restarting SecureScan deployment
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout restart deployment/securescan
                     if errorlevel 1 exit /b 1
-                '''
 
-                echo 'Waiting for Kubernetes rollout'
-
-                bat '''
+                    echo Waiting for Kubernetes rollout
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" rollout status deployment/securescan --timeout=120s
                     if errorlevel 1 exit /b 1
-                '''
 
-                echo 'Checking deployed pods'
-
-                bat '''
+                    echo Checking deployed pods
                     "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe" get pods -l app=securescan
                     if errorlevel 1 exit /b 1
                 '''
