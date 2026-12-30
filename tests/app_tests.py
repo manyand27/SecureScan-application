@@ -4,10 +4,12 @@ from app.app import app, init_db
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
     app.config["TESTING"] = True
     app.config["DATABASE"] = str(tmp_path / "test.db")
     app.config["SECRET_KEY"] = "test-secret-key"
+    # Ignore any ZAP report left in the Jenkins workspace from an earlier build.
+    monkeypatch.setenv("ZAP_REPORT_PATH", str(tmp_path / "no-report.json"))
 
     init_db()
 
