@@ -1,74 +1,213 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scan Details | SecureScan</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <title>Scan Details #{{ scan.id }} | SecureScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
         .details-container {
-            padding: 30px;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
         }
         .details-card {
-            background: #202820;
-            border: 1px solid #344334;
-            border-radius: 12px;
-            padding: 25px;
-            max-width: 850px;
+            background: #111916;
+            border: 1px solid #26372c;
+            border-radius: 14px;
+            padding: 28px;
         }
-        h2 { color: #a3e635; }
-        .detail-row {
-            padding: 15px 0;
-            border-bottom: 1px solid #394439;
-            color: #eee;
-            overflow-wrap: anywhere;
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
         }
-        .detail-row strong {
+        .details-header h2 {
             color: #a3e635;
-            display: inline-block;
-            min-width: 140px;
+            margin: 0;
         }
-        .status { color: #facc15; }
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
+        .gate-pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .gate-PASSED { background: rgba(163, 230, 53, 0.16); color: #a3e635; border: 1px solid rgba(163, 230, 53, 0.4); }
+        .gate-WARNING { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4); }
+        .gate-FAILED { background: rgba(248, 113, 113, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.45); }
+        .gate-UNREACHABLE, .gate-Pending { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px 20px;
+            padding: 16px 0;
+            border-top: 1px solid #26372c;
+            border-bottom: 1px solid #26372c;
+            color: #e5eee8;
+            font-size: 14px;
+        }
+        .meta-grid strong { color: #a3e635; }
+        .mini-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .mini-card {
+            background: #18251d;
+            border: 1px solid #2c3f32;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .mini-card .num { font-size: 28px; font-weight: 700; margin-top: 4px; }
+        .num.high { color: #f87171; }
+        .num.medium { color: #facc15; }
+        .num.low { color: #60a5fa; }
+        .num.info { color: #a3e635; }
+        .flash-msg {
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            background: #18251d;
             color: #a3e635;
         }
+        .flash-msg.error { color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            color: #e5eee8;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #26372c;
+            vertical-align: top;
+        }
+        th { color: #a3e635; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+        .sev {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .sev-High { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+        .sev-Medium { background: rgba(250, 204, 21, 0.18); color: #facc15; }
+        .sev-Low { background: rgba(96, 165, 250, 0.18); color: #60a5fa; }
+        .sev-Informational { background: rgba(163, 230, 53, 0.16); color: #a3e635; }
+        .clean-box {
+            background: rgba(163, 230, 53, 0.1);
+            border: 1px solid rgba(163, 230, 53, 0.35);
+            border-radius: 10px;
+            padding: 18px;
+            color: #d9f99d;
+            margin-top: 10px;
+        }
+        .actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+        .actions a { color: #a3e635; text-decoration: none; font-weight: 600; }
+        .actions a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="details-container">
         <div class="details-card">
-            <h2>Scan Details</h2>
 
-            <div class="detail-row">
-                <strong>Scan ID:</strong> #{{ scan.id }}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-msg {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="details-header">
+                <h2>Scan Details #{{ scan.id }}</h2>
+                <span class="gate-pill gate-{{ scan.gate_status or 'Pending' }}">
+                    {% if scan.gate_status == 'FAILED' %}
+                        GATE FAILED (HIGH RISK)
+                    {% elif scan.gate_status == 'WARNING' %}
+                        GATE PASSED WITH WARNINGS (FAILS AT MEDIUM)
+                    {% elif scan.gate_status == 'PASSED' %}
+                        GATE PASSED
+                    {% elif scan.gate_status == 'UNREACHABLE' %}
+                        TARGET UNREACHABLE
+                    {% else %}
+                        {{ scan.gate_status or 'PENDING' }}
+                    {% endif %}
+                </span>
             </div>
 
-            <div class="detail-row">
-                <strong>Target URL:</strong> {{ scan.website_url }}
+            <div class="meta-grid">
+                <div><strong>Target URL:</strong><br>{{ scan.website_url }}</div>
+                <div><strong>Status:</strong><br>{{ scan.status }}</div>
+                <div><strong>Scanner:</strong><br>{{ scan.scanner_source or 'Built-in Passive Scanner' }}</div>
+                <div><strong>Scanned At:</strong><br>{{ scan.created_at }}</div>
             </div>
 
-            <div class="detail-row">
-                <strong>Date:</strong> {{ scan.created_at }}
+            <div class="mini-metrics">
+                <div class="mini-card">
+                    <div>High</div>
+                    <div class="num high">{{ scan.high_count or 0 }}</div>
+                </div>
+                <div class="mini-card">
+                    <div>Medium</div>
+                    <div class="num medium">{{ scan.medium_count or 0 }}</div>
+                </div>
+                <div class="mini-card">
+                    <div>Low</div>
+                    <div class="num low">{{ scan.low_count or 0 }}</div>
+                </div>
+                <div class="mini-card">
+                    <div>Info</div>
+                    <div class="num info">{{ scan.info_count or 0 }}</div>
+                </div>
             </div>
 
-            <div class="detail-row">
-                <strong>Status:</strong>
-                <span class="status">{{ scan.status }}</span>
-            </div>
+            <h3 style="color: #e5eee8; margin-bottom: 8px;">Detected Findings ({{ findings|length }})</h3>
 
-            <div class="detail-row">
-                <strong>Scan Report:</strong>
-                Awaiting OWASP ZAP integration
+            {% if findings %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Finding</th>
+                        <th>Evidence</th>
+                        <th>Remediation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in findings %}
+                    <tr>
+                        <td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+                        <td><strong>{{ f.name }}</strong></td>
+                        <td>{{ f.evidence or f.url or '—' }}</td>
+                        <td>{{ f.remediation or 'Review OWASP guidance for this finding.' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="clean-box">
+                <strong>No security alerts detected.</strong> This target passed all passive security checks cleanly.
             </div>
+            {% endif %}
 
-            <a class="back-link"
-               href="{{ url_for('scan_history') }}">
-                ← Back to Scan History
-            </a>
+            <div class="actions">
+                <a href="{{ url_for('new_scan') }}">← Run Another Scan</a>
+                <a href="{{ url_for('scan_history') }}">View Scan History</a>
+                <a href="{{ url_for('scan_results') }}">View Scan Results</a>
+                <a href="{{ url_for('home') }}">Dashboard</a>
+            </div>
         </div>
     </div>
 </body>

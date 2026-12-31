@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,8 +11,8 @@
 
     <style>
         .scan-container {
-            max-width: 850px;
-            margin: 35px auto;
+            max-width: 900px;
+            margin: 30px auto;
         }
 
         .scan-card {
@@ -33,10 +32,73 @@
             line-height: 1.7;
         }
 
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin: 22px 0 8px;
+        }
+
+        .demo-card {
+            background: #18251D;
+            border: 1px solid #2f4335;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-card.clean { border-color: rgba(163, 230, 53, 0.45); }
+        .demo-card.medium { border-color: rgba(250, 204, 21, 0.45); }
+        .demo-card.high { border-color: rgba(248, 113, 113, 0.5); }
+
+        .demo-badge {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .demo-card.clean .demo-badge { color: #A3E635; }
+        .demo-card.medium .demo-badge { color: #facc15; }
+        .demo-card.high .demo-badge { color: #f87171; }
+
+        .demo-card small {
+            color: #9eaaa2;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .demo-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .demo-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #3c5443;
+            background: #111916;
+            color: #e5eee8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .demo-btn:hover {
+            border-color: #A3E635;
+            color: #A3E635;
+        }
+
         .scan-card label {
             display: block;
             color: #e5eee8;
-            margin: 25px 0 10px;
+            margin: 22px 0 10px;
             font-weight: 600;
         }
 
@@ -91,6 +153,11 @@
             color: #A3E635;
         }
 
+        .message.error {
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
         .notice {
             margin-top: 25px;
             padding: 16px;
@@ -135,6 +202,10 @@
                 <span>⌕</span> New Scan
             </a>
 
+            <a href="/scan-history" class="nav-link">
+                <span>◷</span> Scan History
+            </a>
+
             <a href="/scan-results" class="nav-link">
                 <span>◈</span> Scan Results
             </a>
@@ -171,13 +242,13 @@
                 <h1>Website Security Scan</h1>
 
                 <p>
-                    Submit your website for security testing.
+                    Run a passive security check immediately and review severity findings.
                 </p>
             </div>
 
             <div class="topbar-right">
                 <span class="environment">
-                    ● LOCAL ENVIRONMENT
+                    ● SCANNER ACTIVE
                 </span>
             </div>
         </header>
@@ -192,21 +263,52 @@
                 <h2>Start a New Scan</h2>
 
                 <p>
-                    Enter the URL of the website you want to
-                    check for common security vulnerabilities.
+                    Enter an authorized URL below, or pick one of the built-in local demo
+                    targets to test <strong>No Alert</strong>, <strong>Medium Alert</strong>,
+                    and <strong>High Alert</strong> results instantly.
                 </p>
+
+                <!-- Built-in Demo Targets -->
+                <div class="demo-grid">
+                    <div class="demo-card clean">
+                        <span class="demo-badge">✓ No Alerts (Clean)</span>
+                        <small>{{ request.host_url }}demo/clean</small>
+                        <div class="demo-actions">
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/clean', false)">Fill URL</button>
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/clean', true)">Scan Now</button>
+                        </div>
+                    </div>
+
+                    <div class="demo-card medium">
+                        <span class="demo-badge">● Medium Alerts</span>
+                        <small>{{ request.host_url }}demo/medium</small>
+                        <div class="demo-actions">
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/medium', false)">Fill URL</button>
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/medium', true)">Scan Now</button>
+                        </div>
+                    </div>
+
+                    <div class="demo-card high">
+                        <span class="demo-badge">! High Alerts (Fail)</span>
+                        <small>{{ request.host_url }}demo/high</small>
+                        <div class="demo-actions">
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/high', false)">Fill URL</button>
+                            <button type="button" class="demo-btn" onclick="fillDemo('{{ request.host_url }}demo/high', true)">Scan Now</button>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Flash Messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% for category, message in messages %}
-                        <div class="message">
+                        <div class="message {{ category }}">
                             {{ message }}
                         </div>
                     {% endfor %}
                 {% endwith %}
 
                 <!-- Website URL Form -->
-                <form method="POST" action="{{ url_for('new_scan') }}">
+                <form id="scan-form" method="POST" action="{{ url_for('new_scan') }}">
 
                     <label for="website_url">
                         Website URL
@@ -216,7 +318,7 @@
                         type="url"
                         id="website_url"
                         name="website_url"
-                        placeholder="https://example.com"
+                        placeholder="http://localhost:30050/demo/medium"
                         required
                     >
 
@@ -238,18 +340,18 @@
                     </div>
 
                     <button type="submit" class="scan-submit">
-                        Submit for Security Scan →
+                        Run Security Scan →
                     </button>
 
                 </form>
 
                 <div class="notice">
-                    <strong>Important:</strong>
-
-                    Your website URL will be saved as a scan request.
-                    Actual vulnerability scanning will be enabled
-                    after OWASP ZAP integration.
-                    Only submit websites you own or are authorized to test.
+                    <strong>How scanning works:</strong>
+                    SecureScan immediately runs passive HTTP security checks (CSP, anti-clickjacking,
+                    anti-CSRF, cookie flags, version disclosure, debug exposure, insecure password
+                    forms, and SQL error disclosure) and saves the full report in Scan History.
+                    Full OWASP ZAP baseline scanning also runs automatically in the Jenkins CI/CD
+                    pipeline. Only scan websites you own or are authorized to test.
                 </div>
 
             </section>
@@ -259,6 +361,16 @@
     </main>
 
 </div>
+
+<script>
+function fillDemo(url, autoSubmit) {
+    document.getElementById('website_url').value = url;
+    document.getElementById('authorized').checked = true;
+    if (autoSubmit) {
+        document.getElementById('scan-form').submit();
+    }
+}
+</script>
 
 </body>
 </html>

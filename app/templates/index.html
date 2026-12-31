@@ -157,37 +157,37 @@
                 <small class="neutral-text">Total submitted scan requests</small>
             </div>
 
-            <!-- Pending Scans -->
+            <!-- Passed Scans -->
             <div class="metric-card">
                 <div class="metric-top">
-                    <span>Pending Scans</span>
-                    <span class="metric-icon orange">◷</span>
-                </div>
-
-                <h2>{{ pending_scans }}</h2>
-                <small class="orange-text">Waiting for ZAP integration</small>
-            </div>
-
-            <!-- Vulnerability Information -->
-            <div class="metric-card">
-                <div class="metric-top">
-                    <span>Critical Issues</span>
-                    <span class="metric-icon red">!</span>
-                </div>
-
-                <h2>--</h2>
-                <small class="neutral-text">Awaiting actual ZAP findings</small>
-            </div>
-
-            <!-- Resolved Issues -->
-            <div class="metric-card">
-                <div class="metric-top">
-                    <span>Resolved Issues</span>
+                    <span>Passed Gate</span>
                     <span class="metric-icon green">✓</span>
                 </div>
 
-                <h2>--</h2>
-                <small class="neutral-text">Awaiting scan report integration</small>
+                <h2>{{ passed_scans }}</h2>
+                <small class="green-text">Clean or medium-warning scans</small>
+            </div>
+
+            <!-- High Risk Alerts -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>High Alerts</span>
+                    <span class="metric-icon red">!</span>
+                </div>
+
+                <h2>{{ high_total }}</h2>
+                <small class="neutral-text">{{ failed_scans }} gate-failed scan(s)</small>
+            </div>
+
+            <!-- Medium Alerts -->
+            <div class="metric-card">
+                <div class="metric-top">
+                    <span>Medium Alerts</span>
+                    <span class="metric-icon orange">●</span>
+                </div>
+
+                <h2>{{ medium_total }}</h2>
+                <small class="neutral-text">Low: {{ low_total }} | Info: {{ info_total }}</small>
             </div>
 
         </section>
@@ -201,32 +201,24 @@
                 <div class="panel-heading">
                     <div>
                         <h3>Vulnerability Overview</h3>
-                        <p>Actual findings will appear after ZAP integration</p>
+                        <p>Live totals from completed security scans</p>
                     </div>
 
                     <span class="panel-menu">•••</span>
                 </div>
 
-                <div class="severity-list">
+                {% set max_alert = [high_total, medium_total, low_total, info_total, 1] | max %}
 
-                    <div class="severity-row">
-                        <span class="severity-name">
-                            <i class="severity-dot critical"></i> Critical
-                        </span>
-                        <div class="progress-track">
-                            <div class="progress-fill critical-fill" style="width: 0%"></div>
-                        </div>
-                        <strong>--</strong>
-                    </div>
+                <div class="severity-list">
 
                     <div class="severity-row">
                         <span class="severity-name">
                             <i class="severity-dot high"></i> High
                         </span>
                         <div class="progress-track">
-                            <div class="progress-fill high-fill" style="width: 0%"></div>
+                            <div class="progress-fill high-fill" style="width: {{ ((high_total / max_alert) * 100) | round(0) }}%"></div>
                         </div>
-                        <strong>--</strong>
+                        <strong>{{ high_total }}</strong>
                     </div>
 
                     <div class="severity-row">
@@ -234,9 +226,9 @@
                             <i class="severity-dot medium"></i> Medium
                         </span>
                         <div class="progress-track">
-                            <div class="progress-fill medium-fill" style="width: 0%"></div>
+                            <div class="progress-fill medium-fill" style="width: {{ ((medium_total / max_alert) * 100) | round(0) }}%"></div>
                         </div>
-                        <strong>--</strong>
+                        <strong>{{ medium_total }}</strong>
                     </div>
 
                     <div class="severity-row">
@@ -244,15 +236,25 @@
                             <i class="severity-dot low"></i> Low
                         </span>
                         <div class="progress-track">
-                            <div class="progress-fill low-fill" style="width: 0%"></div>
+                            <div class="progress-fill low-fill" style="width: {{ ((low_total / max_alert) * 100) | round(0) }}%"></div>
                         </div>
-                        <strong>--</strong>
+                        <strong>{{ low_total }}</strong>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-name">
+                            <i class="severity-dot critical"></i> Info
+                        </span>
+                        <div class="progress-track">
+                            <div class="progress-fill critical-fill" style="width: {{ ((info_total / max_alert) * 100) | round(0) }}%"></div>
+                        </div>
+                        <strong>{{ info_total }}</strong>
                     </div>
 
                 </div>
 
                 <p style="font-size: 12px; color: #999; margin-top: 15px;">
-                    Vulnerability statistics will be populated from actual scan reports.
+                    Click <a href="{{ url_for('new_scan') }}" style="color:#a3e635;">New Scan</a> to test Clean, Medium, and High demo targets.
                 </p>
 
             </div>

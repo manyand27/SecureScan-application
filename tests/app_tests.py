@@ -94,3 +94,56 @@ def test_scan_submission(client):
         conn.close()
 
     assert count == 1
+
+
+def _fetch_latest_scan_row():
+    import sqlite3
+    conn = sqlite3.connect(app.config["DATABASE"])
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM scan_requests ORDER BY id DESC LIMIT 1").fetchone()
+    conn.close()
+    return row
+
+
+def test_demo_clean_scan(client):
+    login_user(client)
+    response = client.post("/new-scan", data={
+        "website_url": "http://localhost:30050/demo/clean",
+        "authorized": "yes"
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"No security alerts detected" in response.data
+    row = _fetch_latest_scan_row()
+    assert row["high_count"] == 0
+    assert row["medium_count"] == 0
+    assert row["low_count"] == 0
+    assert row["info_count"] == 0
+    assert row["gate_status"] == "PASSED"
+
+
+def test_demo_medium_scan(client):
+    login_user(client)
+    response = client.post("/new-scan", data={
+        "website_url": "http://localhost:30050/demo/medium",
+        "authorized": "yes"
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"GATE PASSED WITH WARNINGS" in response.data
+    row = _fetch_latest_scan_row()
+    assert row["high_count"] == 0
+    assert row["medium_count"] == 3
+    assert row["gate_status"] == "WARNING"
+
+
+def test_demo_high_scan(client):
+    login_user(client)
+    response = client.post("/new-scan", data={
+        "website_url": "http://localhost:30050/demo/high",
+        "authorized": "yes"
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"GATE FAILED (HIGH RISK)" in response.data
+    row = _fetch_latest_scan_row()
+    assert row["high_count"] == 3
+    assert row["medium_count"] == 3
+    assert row["gate_status"] == "FAILED"

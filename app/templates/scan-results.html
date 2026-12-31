@@ -85,12 +85,12 @@
             <div>
                 <h2>Finding Summary</h2>
                 {% if report %}
-                <p>Counts from the latest OWASP ZAP JSON report.</p>
+                <p>Source: {{ report.source }}</p>
                 {% else %}
-                <p>No ZAP report found yet. Run the Jenkins pipeline, then refresh this page.</p>
+                <p>No ZAP report found yet. Run the Jenkins pipeline or submit a scan on New Scan, then refresh this page.</p>
                 {% endif %}
             </div>
-            <span class="updated-label">{% if report %}ZAP REPORT{% else %}WAITING{% endif %}</span>
+            <span class="updated-label">{% if report %}LIVE REPORT{% else %}WAITING{% endif %}</span>
         </section>
 
         <section class="metrics-grid">
