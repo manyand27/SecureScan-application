@@ -6,7 +6,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5000"
+      "value": "http://localhost:30050"
     }
   ],
   "item": [
@@ -98,6 +98,9 @@
     },
     {
       "name": "Health page requires login",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
       "event": [
         {
           "listen": "test",
@@ -118,6 +121,9 @@
     },
     {
       "name": "New scan requires login",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
       "event": [
         {
           "listen": "test",
